@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: cpu-monitoring-agent
+  namespace: whatap
+  labels:
+    app: cpu-monitoring
+spec:
+  selector:
+    matchLabels:
+      app: cpu-monitoring
+  template:
+    metadata:
+      labels:
+        app: cpu-monitoring
+    spec:
+      containers:
+      - name: cpu-monitor
+        image: cpu-monitor:1.0.0
+        imagePullPolicy: Never
+        env:
+        - name: PROC_ROOT
+          value: "/host/proc"
+        - name: NODE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        volumeMounts:
+        - name: host-proc
+          mountPath: /host/proc
+          readOnly: true
+      volumes:
+      - name: host-proc
+        hostPath:
+          path: /proc
